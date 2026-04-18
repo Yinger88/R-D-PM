@@ -77,18 +77,50 @@
     const form = document.getElementById("task-form");
 
     function renderDomainsForInput() {
-      domainList.innerHTML = Object.keys(data).map((domain) => `<option value="${domain}"></option>`).join("");
+      domainList.replaceChildren();
+      Object.keys(data).forEach((domain) => {
+        const option = document.createElement("option");
+        option.value = domain;
+        domainList.appendChild(option);
+      });
     }
 
     function render() {
-      const html = Object.entries(data).map(([domain, plans]) => {
-        const plansHtml = Object.entries(plans).map(([planName, tasks]) => {
-          const tasksHtml = tasks.map((task) => `<li>${task.name}<span class="status">(${task.status})</span></li>`).join("");
-          return `<div class="plan"><strong>${planName}</strong><ul>${tasksHtml}</ul></div>`;
-        }).join("");
-        return `<section class="card domain"><h2>${domain}</h2>${plansHtml}</section>`;
-      }).join("");
-      app.innerHTML = html;
+      app.replaceChildren();
+      Object.entries(data).forEach(([domain, plans]) => {
+        const domainSection = document.createElement("section");
+        domainSection.className = "card domain";
+
+        const domainTitle = document.createElement("h2");
+        domainTitle.textContent = domain;
+        domainSection.appendChild(domainTitle);
+
+        Object.entries(plans).forEach(([planName, tasks]) => {
+          const planDiv = document.createElement("div");
+          planDiv.className = "plan";
+
+          const planTitle = document.createElement("strong");
+          planTitle.textContent = planName;
+          planDiv.appendChild(planTitle);
+
+          const taskList = document.createElement("ul");
+          tasks.forEach((task) => {
+            const taskItem = document.createElement("li");
+            taskItem.textContent = task.name;
+
+            const status = document.createElement("span");
+            status.className = "status";
+            status.textContent = `(${task.status})`;
+            taskItem.appendChild(status);
+            taskList.appendChild(taskItem);
+          });
+
+          planDiv.appendChild(taskList);
+          domainSection.appendChild(planDiv);
+        });
+
+        app.appendChild(domainSection);
+      });
       renderDomainsForInput();
     }
 
