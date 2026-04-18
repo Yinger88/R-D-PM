@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>R-D-PM 项目管理工具</title>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; margin: 24px; line-height: 1.5; background: #f7f8fa; color: #222; }
+    h1 { margin-top: 0; }
+    .card { background: #fff; border: 1px solid #e5e7eb; border-radius: 8px; padding: 16px; margin-bottom: 16px; }
+    form { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; align-items: end; }
+    label { display: flex; flex-direction: column; font-size: 14px; gap: 6px; }
+    input, select, button { padding: 8px; border: 1px solid #d1d5db; border-radius: 6px; font-size: 14px; }
+    button { cursor: pointer; background: #2563eb; color: #fff; border: none; }
+    .domain { margin-bottom: 16px; }
+    .domain h2 { margin-bottom: 8px; }
+    .plan { border-left: 3px solid #2563eb; padding-left: 10px; margin: 10px 0; }
+    ul { margin: 6px 0 0 18px; padding: 0; }
+    .status { font-size: 12px; color: #4b5563; margin-left: 6px; }
+  </style>
+</head>
+<body>
+  <h1>R-D-PM 项目管理工具</h1>
+
+  <div class="card">
+    <form id="task-form">
+      <label>
+        领域
+        <input id="domain-input" list="domain-list" placeholder="例如：前端" required>
+        <datalist id="domain-list"></datalist>
+      </label>
+      <label>
+        开发计划
+        <input id="plan-input" placeholder="例如：管理后台 V1" required>
+      </label>
+      <label>
+        任务
+        <input id="task-input" placeholder="例如：完成看板页面" required>
+      </label>
+      <label>
+        状态
+        <select id="status-input">
+          <option value="待办">待办</option>
+          <option value="进行中">进行中</option>
+          <option value="已完成">已完成</option>
+        </select>
+      </label>
+      <button type="submit">新增任务</button>
+    </form>
+  </div>
+
+  <div id="app"></div>
+
+  <script>
+    const data = {
+      前端: {
+        "管理后台 V1": [
+          { name: "搭建页面框架", status: "已完成" },
+          { name: "实现任务看板", status: "进行中" }
+        ]
+      },
+      后端: {
+        "项目服务 API": [
+          { name: "设计任务接口", status: "已完成" },
+          { name: "增加权限校验", status: "待办" }
+        ]
+      },
+      数据: {
+        "进度分析报表": [
+          { name: "定义统计口径", status: "进行中" }
+        ]
+      }
+    };
+
+    const app = document.getElementById("app");
+    const domainList = document.getElementById("domain-list");
+    const form = document.getElementById("task-form");
+
+    function renderDomainsForInput() {
+      domainList.innerHTML = Object.keys(data).map((domain) => `<option value="${domain}"></option>`).join("");
+    }
+
+    function render() {
+      const html = Object.entries(data).map(([domain, plans]) => {
+        const plansHtml = Object.entries(plans).map(([planName, tasks]) => {
+          const tasksHtml = tasks.map((task) => `<li>${task.name}<span class="status">(${task.status})</span></li>`).join("");
+          return `<div class="plan"><strong>${planName}</strong><ul>${tasksHtml}</ul></div>`;
+        }).join("");
+        return `<section class="card domain"><h2>${domain}</h2>${plansHtml}</section>`;
+      }).join("");
+      app.innerHTML = html;
+      renderDomainsForInput();
+    }
+
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const domain = document.getElementById("domain-input").value.trim();
+      const plan = document.getElementById("plan-input").value.trim();
+      const taskName = document.getElementById("task-input").value.trim();
+      const status = document.getElementById("status-input").value;
+
+      if (!domain || !plan || !taskName) {
+        return;
+      }
+
+      if (!data[domain]) {
+        data[domain] = {};
+      }
+      if (!data[domain][plan]) {
+        data[domain][plan] = [];
+      }
+
+      data[domain][plan].push({ name: taskName, status });
+      form.reset();
+      render();
+    });
+
+    render();
+  </script>
+</body>
+</html>
